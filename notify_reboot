@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# reboot 알림
+
+#shellcheck disable=SC2034
+START=99
+STOP=99
+
+boot() {
+  start "$@"
+}
+start() {
+  . /root/.shinit
+  . /usr/sbin/utils.sh
+  log_file=/var/log/$(basename "$0" | sed 's/.sh//').log
+  #shellcheck disable=SC3028
+  /etc/init.d/https-dns-proxy restart
+  echo "$HOSTNAME: $(uname -r)" > "$log_file"
+  send_tel_msg "$TEL_BOT_KEY" "$TEL_CHAT_ID" "$log_file"
+}
